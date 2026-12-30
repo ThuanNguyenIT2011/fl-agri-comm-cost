@@ -1,0 +1,9 @@
+# Small network (CIFAR-10, PlantVillage, DeepWeeds CNN): run with these versions on one GPU.
+tensorflow==2.10.1
+numpy==1.23.5
+pyyaml
+pillow
+scipy
+matplotlib
+# MobileNetV2 branch (experiments/kaggle_dw_mobilenet.py) ran on TensorFlow 2.21 with the
+# Keras 2 interface (pip install tf-keras, TF_USE_LEGACY_KERAS=1), set inside the script.

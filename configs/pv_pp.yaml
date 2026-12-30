@@ -1,0 +1,67 @@
+experiment:
+  name: PV_pp_base
+  seeds:
+  - 42
+  deterministic: false
+data:
+  npz_path: data/plantvillage_32.npz
+  verify_md5: false
+  normalization: scale01
+server:
+  num_rounds: 1000
+strategy:
+  name: FedAvg
+  fraction_fit: 0.1
+  fraction_evaluate: 1.0
+  min_fit_clients: 1
+  min_evaluate_clients: 3
+  min_available_clients: 100
+clients:
+  num_clients: 100
+partition:
+  scheme: iid
+  seed: 43
+  proportions:
+  - 0.3333
+  - 0.3333
+  - 0.3334
+  alpha: 0.1
+client_training:
+  batch_size: 64
+  epochs: 5
+  verbose: 0
+  learning_rate: 0.003
+  optimizer: adam
+  momentum: 0.9
+  nesterov: true
+  weight_decay: 0.0
+  lr_schedule:
+    enabled: false
+    min_lr_ratio: 0.05
+  dynamic_epochs:
+    enabled: false
+    switch_round: 3
+    initial_epochs: 1
+    final_epochs: 3
+evaluation:
+  server_side: true
+  distributed: false
+augmentation:
+  enabled: true
+  random_flip: true
+  pad_crop: 4
+  cutout: 0
+model:
+  name: cnn_bn3
+  input_shape:
+  - 32
+  - 32
+  - 3
+  num_classes: 38
+  dropout_rate: 0.2
+simulation:
+  client_resources:
+    num_cpus: 4
+    num_gpus: 0
+  ray_num_cpus: null
+  engine: simple

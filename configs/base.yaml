@@ -1,0 +1,78 @@
+# ==============================================================================
+# FEDERATED LEARNING EXPERIMENT CONFIGURATION (local run)
+# Run:  python run.py --config configs/base.yaml
+# ==============================================================================
+
+experiment:
+  name: "fl_base"                  # name of the result folder in results/
+  seeds: [42, 7, 2024]             # seeds run one after another, reported as mean ± std
+  deterministic: false             # true = force single-threaded TF, repeatable bit for bit
+                                   #        but 3-5 times slower
+
+# 1. Data: read from a local file, no download
+data:
+  tar_path: "cifar-10-python.tar.gz"
+  expected_md5: "c58f30108f718f92721af3b95e74349a"
+  verify_md5: true                 # detect a corrupted file before training
+
+# 2. Server
+server:
+  num_rounds: 10
+
+# 3. Aggregation strategy
+strategy:
+  name: "FedAvg"
+  fraction_fit: 1.0
+  fraction_evaluate: 1.0           # only used when evaluation.distributed = true
+  min_fit_clients: 3
+  min_evaluate_clients: 3
+  min_available_clients: 3
+
+# 4. Clients
+clients:
+  num_clients: 3
+
+# 5. Partition of the data among clients
+partition:
+  scheme: "iid"                    # iid | quantity_skew | dirichlet
+  seed: 43                         # fixed, so every experiment seed uses the same partition
+  proportions: [0.3333, 0.3333, 0.3334]   # used when scheme = quantity_skew
+  alpha: 0.5                       # used when scheme = dirichlet (small = strong skew)
+
+# 6. Local training at the clients
+client_training:
+  batch_size: 64
+  epochs: 5                        # 10 epochs overfit locally, with the peak at round 3-4
+  verbose: 0
+  learning_rate: 0.001
+  dynamic_epochs:
+    enabled: false
+    switch_round: 3
+    initial_epochs: 1
+    final_epochs: 3
+
+# 7. How accuracy is measured
+evaluation:
+  server_side: true                # evaluated once on the global model
+  distributed: false               # true = each client evaluates, then the mean is taken
+                                   #        (slower, only needed when the test sets differ)
+
+# 7b. Data augmentation at the clients (random flip + pad-crop)
+augmentation:
+  enabled: false                 # false = keep the original behaviour
+  random_flip: true
+  pad_crop: 4                    # pad 4 pixels on each side, then crop randomly back to 32x32
+
+# 8. Model architecture
+model:
+  name: "simple_cnn"               # simple_cnn | cnn_bn | cnn_bn3 | mlp | mobilenet
+  input_shape: [32, 32, 3]
+  num_classes: 10
+  dropout_rate: 0.2
+
+# 9. Simulation resources (Flower engine only)
+simulation:
+  client_resources:
+    num_cpus: 4                    # 3 clients x 4 cores = 12, run in parallel
+    num_gpus: 0
+  ray_num_cpus: null               # null = let Ray detect it
